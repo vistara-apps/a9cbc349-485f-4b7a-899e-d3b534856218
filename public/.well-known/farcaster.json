@@ -1,0 +1,30 @@
+{
+  "accountAssociation": {
+    "header": "",
+    "payload": "",
+    "signature": ""
+  },
+  "frame": {
+    "version": "1",
+    "name": "PetPal AI",
+    "subtitle": "Built with Zara",
+    "description": "PetPal AI is a Base Mini App built with Zara.",
+    "iconUrl": "https://0co.to/images/zara-2.png",
+    "homeUrl": "https://a9cbc349485f4b7a899ed3b534856218-ap85.vercel.app",
+    "splashImageUrl": "https://a9cbc349485f4b7a899ed3b534856218-ap85.vercel.app/splash.png",
+    "splashBackgroundColor": "#000000",
+    "heroImageUrl": "https://a9cbc349485f4b7a899ed3b534856218-ap85.vercel.app/image.png",
+    "tagline": "PetPal AI",
+    "screenshotUrls": [
+      "https://a9cbc349485f4b7a899ed3b534856218-ap85.vercel.app/screenshot.png",
+      "https://a9cbc349485f4b7a899ed3b534856218-ap85.vercel.app/screenshot.png"
+    ],
+    "primaryCategory": "social",
+    "tags": [
+      "base",
+      "miniapp",
+      "onchainkit"
+    ],
+    "webhookUrl": "https://a9cbc349485f4b7a899ed3b534856218-ap85.vercel.app/api/webhook"
+  }
+}
