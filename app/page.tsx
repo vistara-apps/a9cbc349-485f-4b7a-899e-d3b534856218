@@ -87,6 +87,27 @@ export default function HomePage() {
 
   const handleCreatePet = (petData: any) => {
     setPets(prev => [...prev, petData]);
+    // Optionally generate first challenge
+    generateFirstChallenge(petData.petId);
+  };
+
+  const generateFirstChallenge = async (petId: string) => {
+    try {
+      const response = await fetch('/api/challenges', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ petId }),
+      });
+
+      if (response.ok) {
+        const { challenge } = await response.json();
+        setChallenges(prev => [...prev, challenge]);
+      }
+    } catch (error) {
+      console.error('Error generating first challenge:', error);
+    }
   };
 
   const handlePetAction = (action: string) => {
@@ -94,14 +115,48 @@ export default function HomePage() {
     // Handle pet actions like play, care, etc.
   };
 
-  const handleAcceptChallenge = (challengeId: string) => {
-    console.log(`Accepted challenge: ${challengeId}`);
-    // Handle challenge acceptance
+  const handleAcceptChallenge = async (challengeId: string) => {
+    try {
+      // For now, just mark as accepted locally
+      setChallenges(prev => prev.map(c =>
+        c.challengeId === challengeId
+          ? { ...c, status: 'accepted' as const }
+          : c
+      ));
+    } catch (error) {
+      console.error('Error accepting challenge:', error);
+    }
   };
 
-  const handleSubmitSolution = (solution: string) => {
-    console.log(`Submitted solution: ${solution}`);
-    // Handle solution submission
+  const handleSubmitSolution = async (solution: string) => {
+    if (!selectedChallenge) return;
+
+    try {
+      const response = await fetch('/api/solutions', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          challengeId: selectedChallenge.challengeId,
+          userId: 'user_1', // This would come from auth
+          content: solution,
+        }),
+      });
+
+      if (response.ok) {
+        const { solution: newSolution } = await response.json();
+        // Update local state
+        setChallenges(prev => prev.map(c =>
+          c.challengeId === selectedChallenge.challengeId
+            ? { ...c, solutions: [...c.solutions, newSolution] }
+            : c
+        ));
+        setSelectedChallenge(null);
+      }
+    } catch (error) {
+      console.error('Error submitting solution:', error);
+    }
   };
 
   const handleJoinChallenge = (challengeId: string) => {
