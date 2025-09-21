@@ -8,9 +8,10 @@ interface CreatePetModalProps {
   isOpen: boolean;
   onClose: () => void;
   onCreatePet: (petData: any) => void;
+  ownerId?: string;
 }
 
-export function CreatePetModal({ isOpen, onClose, onCreatePet }: CreatePetModalProps) {
+export function CreatePetModal({ isOpen, onClose, onCreatePet, ownerId = 'user_1' }: CreatePetModalProps) {
   const [petData, setPetData] = useState({
     name: '',
     species: '',
@@ -19,6 +20,8 @@ export function CreatePetModal({ isOpen, onClose, onCreatePet }: CreatePetModalP
   });
 
   const [step, setStep] = useState(1);
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   if (!isOpen) return null;
 
@@ -44,25 +47,41 @@ export function CreatePetModal({ isOpen, onClose, onCreatePet }: CreatePetModalP
     }));
   };
 
-  const handleCreatePet = () => {
-    const newPet = {
-      ...petData,
-      petId: `pet_${Date.now()}`,
-      ownerId: 'user_1', // This would come from auth
-      visualStylePrompt: `A cute ${petData.species.toLowerCase()} with ${petData.traits.join(', ')} personality`,
-      imageUrl: generatePetImageUrl(petData.species, petData.traits),
-      happiness: 80,
-      health: 90,
-      energy: 75,
-      challengeHistory: [],
-      createdAt: new Date(),
-      lastFed: new Date()
-    };
+  const handleCreatePet = async () => {
+    setIsLoading(true);
+    setError(null);
 
-    onCreatePet(newPet);
-    onClose();
-    setPetData({ name: '', species: '', traits: [], abilities: [] });
-    setStep(1);
+    try {
+      const response = await fetch('/api/pets', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          ownerId,
+          name: petData.name,
+          species: petData.species,
+          traits: petData.traits,
+          abilities: petData.abilities,
+        }),
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || 'Failed to create pet');
+      }
+
+      const { pet } = await response.json();
+
+      onCreatePet(pet);
+      onClose();
+      setPetData({ name: '', species: '', traits: [], abilities: [] });
+      setStep(1);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'An error occurred');
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -73,11 +92,18 @@ export function CreatePetModal({ isOpen, onClose, onCreatePet }: CreatePetModalP
             <h2 className="text-2xl font-bold text-gray-800">Create Your Pet</h2>
             <button
               onClick={onClose}
-              className="text-gray-400 hover:text-gray-600 text-2xl"
+              disabled={isLoading}
+              className="text-gray-400 hover:text-gray-600 text-2xl disabled:opacity-50"
             >
               ×
             </button>
           </div>
+
+          {error && (
+            <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-lg">
+              <p className="text-red-700 text-sm">{error}</p>
+            </div>
+          )}
 
           {step === 1 && (
             <div className="space-y-4">
@@ -204,9 +230,10 @@ export function CreatePetModal({ isOpen, onClose, onCreatePet }: CreatePetModalP
                 </button>
                 <button
                   onClick={handleCreatePet}
-                  className="flex-1 button-primary"
+                  disabled={isLoading}
+                  className="flex-1 button-primary disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                  Create Pet
+                  {isLoading ? 'Creating...' : 'Create Pet'}
                 </button>
               </div>
             </div>
